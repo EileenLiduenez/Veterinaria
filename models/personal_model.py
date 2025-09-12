@@ -167,3 +167,32 @@ class PersonalMedico:
             return 0
         finally:
             conn.close()
+
+
+    # models/personal_model.py (agregar estos métodos)
+    @staticmethod
+    def eliminar_personal(personal_id):
+        """Elimina personal médico (solo si no tiene citas)"""
+        conn = get_db_connection()
+        cursor = conn.cursor()
+        
+        try:
+            # Verificar si tiene citas
+            cursor.execute('SELECT COUNT(*) FROM citas WHERE personal_id = ?', (personal_id,))
+            tiene_citas = cursor.fetchone()[0] > 0
+            
+            if tiene_citas:
+                return False, "No se puede eliminar el personal porque tiene citas registradas"
+            
+            cursor.execute('DELETE FROM personal_medico WHERE id = ?', (personal_id,))
+            conn.commit()
+            
+            if cursor.rowcount > 0:
+                return True, "Personal médico eliminado exitosamente"
+            else:
+                return False, "No se encontró el personal médico"
+                
+        except Exception as e:
+            return False, f"Error al eliminar personal: {e}"
+        finally:
+            conn.close()

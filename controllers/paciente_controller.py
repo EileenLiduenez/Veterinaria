@@ -51,3 +51,23 @@ class PacienteController:
             return True, total
         except Exception as e:
             return False, f"Error al contar pacientes: {e}"
+        
+
+    # controllers/paciente_controller.py (agregar estos métodos)
+    @staticmethod
+    def actualizar_paciente(paciente_id, datos_actualizados):
+        """Actualiza un paciente existente"""
+        try:
+            success, message = Paciente.actualizar_paciente(paciente_id, datos_actualizados)
+            return success, message
+        except Exception as e:
+            return False, f"Error al actualizar paciente: {e}"
+
+    @staticmethod
+    def eliminar_paciente(paciente_id):
+        """Elimina un paciente"""
+        try:
+            success, message = Paciente.eliminar_paciente(paciente_id)
+            return success, message
+        except Exception as e:
+            return False, f"Error al eliminar paciente: {e}"

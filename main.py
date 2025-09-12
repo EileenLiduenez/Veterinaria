@@ -20,7 +20,7 @@ def modulo_usuarios(usuario_controller):
         UsuarioView.mostrar_menu_usuarios()
         
         try:
-            opcion = int(input("\nSelecciona una opción (1-4): ").strip())
+            opcion = int(input("\nSelecciona una opción (1-5): ").strip())
             
             if opcion == 1:
                 # Iniciar sesión
@@ -45,7 +45,15 @@ def modulo_usuarios(usuario_controller):
                     UsuarioView.mostrar_mensaje(mensaje, "success" if exito else "error")
             
             elif opcion == 3:
-                # Listar usuarios
+                # Listar usuarios - MEJORADO
+                if not usuario_controller.usuario_autenticado():
+                    UsuarioView.mostrar_mensaje("Debes iniciar sesión primero", "error")
+                    continue
+                
+                if not usuario_controller.usuario_actual.tiene_permiso('admin'):
+                    UsuarioView.mostrar_mensaje("Solo los administradores pueden ver la lista de usuarios", "error")
+                    continue
+                
                 exito, resultado = usuario_controller.listar_usuarios()
                 if exito:
                     UsuarioView.mostrar_lista_usuarios(resultado)
@@ -53,6 +61,27 @@ def modulo_usuarios(usuario_controller):
                     UsuarioView.mostrar_mensaje(resultado, "error")
             
             elif opcion == 4:
+                # Eliminar usuario - NUEVO
+                if not usuario_controller.usuario_autenticado():
+                    UsuarioView.mostrar_mensaje("Debes iniciar sesión primero", "error")
+                    continue
+                
+                if not usuario_controller.usuario_actual.tiene_permiso('admin'):
+                    UsuarioView.mostrar_mensaje("Solo los administradores pueden eliminar usuarios", "error")
+                    continue
+                
+                usuario_id = UsuarioView.solicitar_id_usuario()
+                if usuario_id is not None:
+                    exito, resultado = UsuarioController.buscar_usuario_por_id(usuario_id)
+                    if exito:
+                        UsuarioView.mostrar_mensaje(f"Usuario encontrado: {resultado.username} ({resultado.nivel})", "info")
+                        if UsuarioView.confirmar_eliminacion_usuario(resultado):
+                            exito, mensaje = UsuarioController.eliminar_usuario(usuario_id, usuario_controller.usuario_actual)
+                            UsuarioView.mostrar_mensaje(mensaje, "success" if exito else "error")
+                    else:
+                        UsuarioView.mostrar_mensaje(resultado, "error")
+            
+            elif opcion == 5:
                 # Volver al menú principal
                 break
             
@@ -61,6 +90,8 @@ def modulo_usuarios(usuario_controller):
                 
         except ValueError:
             UsuarioView.mostrar_mensaje("Debes ingresar un número válido", "error")
+        except Exception as e:
+            UsuarioView.mostrar_mensaje(f"Error inesperado: {e}", "error")
 
 def modulo_pacientes(usuario_controller):
     """Módulo de gestión de pacientes"""
@@ -101,14 +132,41 @@ def modulo_pacientes(usuario_controller):
                     PacienteView.mostrar_paciente(resultado)
                 else:
                     PacienteView.mostrar_mensaje(resultado, "error")
-        
+
         elif opcion == 4:
+            # Actualizar paciente - NUEVO
+            paciente_id = PacienteView.solicitar_id_paciente()
+            if paciente_id is not None:
+                exito, resultado = PacienteController.buscar_paciente_por_id(paciente_id)
+                if exito:
+                    PacienteView.mostrar_paciente(resultado)
+                    datos = PacienteView.obtener_datos_actualizacion(resultado)
+                    if datos:
+                        exito, mensaje = PacienteController.actualizar_paciente(paciente_id, datos)
+                        PacienteView.mostrar_mensaje(mensaje, "success" if exito else "error")
+                else:
+                    PacienteView.mostrar_mensaje(resultado, "error")
+        
+        elif opcion == 5:
+            # Eliminar paciente - NUEVO
+            paciente_id = PacienteView.solicitar_id_paciente()
+            if paciente_id is not None:
+                exito, resultado = PacienteController.buscar_paciente_por_id(paciente_id)
+                if exito:
+                    PacienteView.mostrar_paciente(resultado)
+                    if PacienteView.confirmar_eliminacion(resultado):
+                        exito, mensaje = PacienteController.eliminar_paciente(paciente_id)
+                        PacienteView.mostrar_mensaje(mensaje, "success" if exito else "error")
+                else:
+                    PacienteView.mostrar_mensaje(resultado, "error")
+        
+        elif opcion == 6:  # ← ¡ESTA ES LA OPCIÓN CORRECTA!
             # Volver al menú principal
             print("Volviendo al menú principal...")
             break
         
         else:
-            PacienteView.mostrar_mensaje("Opción no válida. Por favor elige 1-4", "error")
+            PacienteView.mostrar_mensaje("Opción no válida. Por favor elige 1-6", "error")  # ← Actualizado a 1-6
 
 def modulo_personal(usuario_controller):
     """Módulo de gestión de personal médico"""
@@ -181,11 +239,25 @@ def modulo_personal(usuario_controller):
                     PersonalView.mostrar_mensaje(resultado, "error")
         
         elif opcion == 6:
+            # Eliminar personal - NUEVO
+            personal_id = PersonalView.solicitar_id_personal()
+            if personal_id is not None:
+                # Primero buscar para mostrar info
+                exito, resultado = PersonalController.buscar_por_id(personal_id)
+                if exito:
+                    PersonalView.mostrar_personal(resultado)
+                    if PersonalView.confirmar_accion("¿Estás seguro de eliminar este personal médico?"):
+                        exito, mensaje = PersonalController.eliminar_personal(personal_id)
+                        PersonalView.mostrar_mensaje(mensaje, "success" if exito else "error")
+                else:
+                    PersonalView.mostrar_mensaje(resultado, "error")
+        
+        elif opcion == 7: 
             # Volver al menú principal
             break
         
         else:
-            PersonalView.mostrar_mensaje("Opción no válida", "error")
+            PersonalView.mostrar_mensaje("Opción no válida. Por favor elige 1-7", "error") 
 
 def modulo_citas(usuario_controller):
     """Módulo de gestión de citas"""

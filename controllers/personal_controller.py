@@ -81,3 +81,13 @@ class PersonalController:
             return True, total
         except Exception as e:
             return False, f"Error al contar personal: {e}"
+        
+    # controllers/personal_controller.py (agregar este método)
+    @staticmethod
+    def eliminar_personal(personal_id):
+        """Elimina personal médico"""
+        try:
+            success, message = PersonalMedico.eliminar_personal(personal_id)
+            return success, message
+        except Exception as e:
+            return False, f"Error al eliminar personal: {e}"

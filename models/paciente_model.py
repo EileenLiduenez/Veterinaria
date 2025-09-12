@@ -3,7 +3,7 @@ from models.database import get_db_connection
 
 class Paciente:
     def __init__(self, tipo_animal, raza, nombre_mascota, sexo, peso, alimentacion, 
-                 fecha_nacimiento, nombre_propietario, id=None):
+                fecha_nacimiento, nombre_propietario, id=None):
         self.id = id
         self.tipo_animal = tipo_animal
         self.raza = raza
@@ -25,10 +25,10 @@ class Paciente:
         try:
             cursor.execute('''
                 INSERT INTO pacientes (tipo_animal, raza, nombre_mascota, sexo, peso, 
-                                     alimentacion, fecha_nacimiento, nombre_propietario)
+                                        alimentacion, fecha_nacimiento, nombre_propietario)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)
             ''', (self.tipo_animal, self.raza, self.nombre_mascota, self.sexo, self.peso,
-                 self.alimentacion, self.fecha_nacimiento, self.nombre_propietario))
+                self.alimentacion, self.fecha_nacimiento, self.nombre_propietario))
             
             conn.commit()
             self.id = cursor.lastrowid  # Obtenemos el ID que se generó
@@ -91,5 +91,66 @@ class Paciente:
             print(f"❌ Error al contar pacientes: {e}")
             return 0
             
+        finally:
+            conn.close()
+
+
+    # models/paciente_model.py (agregar estos métodos)
+    @staticmethod
+    def actualizar_paciente(paciente_id, datos_actualizados):
+        """Actualiza un paciente existente"""
+        conn = get_db_connection()
+        cursor = conn.cursor()
+        
+        try:
+            cursor.execute('''
+                UPDATE pacientes 
+                SET tipo_animal = ?, raza = ?, nombre_mascota = ?, sexo = ?,
+                    peso = ?, alimentacion = ?, fecha_nacimiento = ?, nombre_propietario = ?
+                WHERE id = ?
+            ''', (
+                datos_actualizados['tipo_animal'],
+                datos_actualizados['raza'],
+                datos_actualizados['nombre_mascota'],
+                datos_actualizados['sexo'],
+                datos_actualizados['peso'],
+                datos_actualizados['alimentacion'],
+                datos_actualizados['fecha_nacimiento'],
+                datos_actualizados['nombre_propietario'],
+                paciente_id
+            ))
+            
+            conn.commit()
+            return True, "Paciente actualizado exitosamente"
+            
+        except Exception as e:
+            return False, f"Error al actualizar paciente: {e}"
+        finally:
+            conn.close()
+
+    @staticmethod
+    def eliminar_paciente(paciente_id):
+        """Elimina un paciente"""
+        conn = get_db_connection()
+        cursor = conn.cursor()
+        
+        try:
+            # Verificar si el paciente tiene citas
+            cursor.execute('SELECT COUNT(*) FROM citas WHERE paciente_id = ?', (paciente_id,))
+            tiene_citas = cursor.fetchone()[0] > 0
+            
+            if tiene_citas:
+                return False, "No se puede eliminar el paciente porque tiene citas registradas"
+            
+            cursor.execute('DELETE FROM pacientes WHERE id = ?', (paciente_id,))
+            conn.commit()
+            
+            if cursor.rowcount > 0:
+                return True, "Paciente eliminado exitosamente"
+            else:
+                return False, "No se encontró el paciente"
+                
+        except Exception as e:
+            return False, f"Error al eliminar paciente: {e}"
         finally:
             conn.close()

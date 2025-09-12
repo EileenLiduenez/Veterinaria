@@ -6,7 +6,7 @@ class CitaView:
     def mostrar_menu():
         """Muestra el menú de citas"""
         print("\n📅 MÓDULO DE CITAS")
-        print("=" * 25)
+        print("=" * 30)
         print("1. Programar nueva cita")
         print("2. Listar todas las citas")
         print("3. Buscar citas por fecha")
@@ -14,7 +14,7 @@ class CitaView:
         print("5. Completar cita (diagnóstico)")
         print("6. Cancelar cita")
         print("7. Volver al menú principal")
-        print("=" * 25)
+        print("=" * 30)
     
     @staticmethod
     def obtener_opcion():

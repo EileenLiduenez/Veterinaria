@@ -76,3 +76,29 @@ class UsuarioController:
         elif self.nivel == 'recepcion':
             return permiso_requerido == 'recepcion'
         return False
+    
+    # controllers/usuario_controller.py (agregar estos métodos)
+    @staticmethod
+    def eliminar_usuario(usuario_id, usuario_actual):
+        """Elimina un usuario (solo admin puede eliminar)"""
+        # Verificar permisos
+        if not usuario_actual or not usuario_actual.tiene_permiso('admin'):
+            return False, "Permisos insuficientes para eliminar usuarios"
+        
+        try:
+            success, message = Usuario.eliminar_usuario(usuario_id)
+            return success, message
+        except Exception as e:
+            return False, f"Error al eliminar usuario: {e}"
+
+    @staticmethod
+    def buscar_usuario_por_id(usuario_id):
+        """Busca un usuario por ID"""
+        try:
+            usuario = Usuario.buscar_por_id(usuario_id)
+            if usuario:
+                return True, usuario
+            else:
+                return False, f"No se encontró usuario con ID {usuario_id}"
+        except Exception as e:
+            return False, f"Error al buscar usuario: {e}"

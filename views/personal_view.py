@@ -4,20 +4,21 @@ class PersonalView:
     def mostrar_menu():
         """Muestra el menú de personal médico"""
         print("\n👨‍⚕️ MÓDULO DE PERSONAL MÉDICO")
-        print("=" * 35)
+        print("=" * 40)
         print("1. Registrar nuevo personal")
         print("2. Listar personal activo")
         print("3. Listar todo el personal")
         print("4. Buscar por especialidad")
         print("5. Desactivar/Activar personal")
-        print("6. Volver al menú principal")
-        print("=" * 35)
+        print("6. Eliminar personal")
+        print("7. Volver al menú principal")
+        print("=" * 40)
     
     @staticmethod
     def obtener_opcion():
         """Obtiene la opción del usuario"""
         try:
-            opcion = input("\nSelecciona una opción (1-6): ").strip()
+            opcion = input("\nSelecciona una opción (1-7): ").strip()
             return int(opcion)
         except ValueError:
             return -1
@@ -95,6 +96,7 @@ class PersonalView:
         respuesta = input(f"\n{mensaje} (s/n): ").strip().lower()
         return respuesta in ['s', 'si', 'sí', 'yes', 'y']
     
+    # En views/personal_view.py, actualizar el mensaje de error
     @staticmethod
     def mostrar_mensaje(mensaje, tipo="info"):
         """Muestra mensajes al usuario"""

@@ -129,3 +129,56 @@ class Usuario:
         }
         
         return permiso_requerido in permisos.get(self.nivel, [])
+    
+        # models/usuario_model.py (agregar estos métodos)
+    @staticmethod
+    def eliminar_usuario(usuario_id):
+        """Elimina un usuario (solo admin puede eliminar)"""
+        conn = get_db_connection()
+        cursor = conn.cursor()
+        
+        try:
+            # No permitir eliminar al usuario admin principal
+            cursor.execute('SELECT username FROM usuarios WHERE id = ?', (usuario_id,))
+            usuario = cursor.fetchone()
+            
+            if usuario and usuario['username'] == 'admin':
+                return False, "No se puede eliminar al usuario administrador principal"
+            
+            cursor.execute('DELETE FROM usuarios WHERE id = ?', (usuario_id,))
+            conn.commit()
+            
+            if cursor.rowcount > 0:
+                return True, "Usuario eliminado exitosamente"
+            else:
+                return False, "No se encontró el usuario"
+                
+        except Exception as e:
+            return False, f"Error al eliminar usuario: {e}"
+        finally:
+            conn.close()
+
+    @staticmethod
+    def buscar_por_id(usuario_id):
+        """Busca un usuario por su ID"""
+        conn = get_db_connection()
+        cursor = conn.cursor()
+        
+        try:
+            cursor.execute('SELECT * FROM usuarios WHERE id = ?', (usuario_id,))
+            data = cursor.fetchone()
+            
+            if data:
+                return Usuario(
+                    id=data['id'],
+                    username=data['username'],
+                    password=data['password'],
+                    nivel=data['nivel']
+                )
+            return None
+                
+        except Exception as e:
+            print(f"❌ Error al buscar usuario: {e}")
+            return None
+        finally:
+            conn.close()

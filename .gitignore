@@ -1,0 +1,27 @@
+# .gitignore
+# Base de datos
+*.db
+*.sqlite
+*.sqlite3
+
+# Backups
+backups/
+*.backup
+
+# Logs
+logs/
+*.log
+
+# Reportes exportados
+reportes/
+*.txt
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Entornos virtuales
+venv/
+env/
